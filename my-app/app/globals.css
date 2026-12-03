@@ -59,9 +59,16 @@ button {
   background: #555;
 }
 
-.navigation span {
+.navigation a {
+  display: block;
   padding: 8px 2px;
   border: 1px solid #777;
+  color: white;
+  text-decoration: none;
+}
+
+.navigation a.active {
+  background: #888;
 }
 
 .solar-grid {
@@ -156,4 +163,45 @@ td, th {
   height: 100%;
   object-fit: contain;
   display: block;
+}
+
+/* --- additions for the data-driven page --- */
+.top-bar input[type="date"] {
+  margin-left: 6px;
+}
+
+.solar-placeholder a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.no-data {
+  color: #aaa;
+  font-style: italic;
+}
+
+.panel-caption {
+  background: #333;
+  color: #ccc;
+  font-size: 11px;
+  padding: 3px;
+}
+
+.loading {
+  text-align: center;
+  color: #333;
+}
+
+.regions p {
+  padding: 12px;
+  margin: 0;
+}
+
+.prev {
+  color: #888;
+}
+
+.table-note {
+  font-size: 12px;
 }

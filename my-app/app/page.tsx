@@ -1,128 +1,88 @@
+import { Suspense } from "react";
+import DatePicker from "@/components/DatePicker";
+import TabNav from "@/components/TabNav";
+import SolarPanel from "@/components/SolarPanel";
+import RegionsTable from "@/components/RegionsTable";
+import { TABS, TAB_NAMES } from "@/lib/tabs";
+import { getPanels } from "@/lib/solarmonitor";
+import { getRegionRows, type RegionRow } from "@/lib/noaa";
 
-"use client";
+type SearchParams = Promise<{ date?: string; tab?: string }>;
 
-import { useState } from "react";
+const isValidDate = (s?: string): s is string =>
+  !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
-const tabs = [
-  "Main",
-  "Far-side",
-  "SDO short-wave",
-  "SDO long-wave",
-];
-
-const panels: Record<string, string[]> = {
-  Main: [
-    "NOAA",
-    "HMI Magnetogram",
-    "SDO Short-wave",
-    "AIA 171 Å",
-    "AIA 193 Å",
-    "XRT",
-  ],
-  "Far-side": [
-    "HMI Magnetogram",
-    "NO Data Available",
-    "GONG Farside",
-    "NO Data Available",
-    "AIA 193 Å",
-    "STEREO A",
-  ],
-  "SDO short-wave": [
-    "AIA 94 Å",
-    "AIA 131 Å",
-    "AIA 171 Å",
-    "AIA 193 Å",
-    "AIA 211 Å",
-    "AIA 335 Å",
-  ],
-  "SDO long-wave": [
-    "AIA 304 Å",
-    "AIA 1600 Å",
-    "AIA 1700 Å",
-    "AIA 4500 Å",
-    "AIA 304 Å",
-    "AIA 1600 Å",
-  ],
-};
-
-export default function Home() {
-  const [selectedTab, setSelectedTab] = useState("Main");
-
-  const [selectedDate, setSelectedDate] = useState(
-    "2026-12-03"
-  );
-
+// Page shell is static; everything that reads the URL or fetches data sits under <Suspense>.
+export default function Home({ searchParams }: { searchParams: SearchParams }) {
   return (
     <main className="solar-page">
+      <Suspense fallback={<p className="loading">Loading…</p>}>
+        <Monitor searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Monitor({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const date = isValidDate(sp.date) ? sp.date : new Date().toISOString().slice(0, 10); // UTC
+  const tab = sp.tab && TABS[sp.tab] ? sp.tab : "Main";
+  const items = TABS[tab];
+
+  const keys = items.map((i) => i.panel).filter((k): k is string => !!k);
+  const results = await getPanels(date, keys);
+  const byKey = new Map(keys.map((k, i) => [k, results[i]]));
+
+  const heading = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  return (
+    <>
       <div className="monitor">
         <h1>
-          www.S<span className="sun-letter">o</span>
-          larM<span className="sun-letter">o</span>
-          nitor.org
+          www.S<span className="sun-letter">o</span>larM<span className="sun-letter">o</span>nitor.org
         </h1>
 
         <div className="top-bar">
-          <label>
-            Date Search
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) =>
-                setSelectedDate(e.target.value)
-              }
-            />
-          </label>
-
-          <h2>
-            {new Date(selectedDate + "T12:00:00")
-              .toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-          </h2>
-
-          <button>NOAA Search 🔎</button>
+          <DatePicker date={date} />
+          <h2>{heading}</h2>
+          <button type="button">NOAA Search 🔎</button> {/* TODO: not wired up yet */}
         </div>
 
-        <nav className="navigation">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              className={
-                selectedTab === tab ? "active" : ""
-              }
-              onClick={() => setSelectedTab(tab)}
-            >
-              {tab}
-            </button>
-          ))}
-        </nav>
+        <TabNav tabs={TAB_NAMES} selected={tab} date={date} />
 
         <div className="solar-grid">
-          {panels[selectedTab].map((panel, index) => (
-            <div className="solar-panel" key={index}>
-              <div className="panel-title">
-                {panel}
-              </div>
-
-              <div className="solar-placeholder">
-                <div className="sun-disc">☀</div>
-              </div>
-            </div>
+          {items.map((item, i) => (
+            <SolarPanel
+              key={i}
+              title={item.label}
+              result={item.panel ? byKey.get(item.panel) : undefined}
+            />
           ))}
         </div>
       </div>
 
       <section className="regions">
-        <h2>Today's NOAA Active Regions</h2>
-        <p>
-          Selected date: {selectedDate}
-        </p>
-        <p>
-          NOAA data will be connected in our next step.
-        </p>
+        <h2>NOAA Active Regions</h2>
+        <Suspense fallback={<p>Loading regions…</p>}>
+          <Regions date={date} />
+        </Suspense>
       </section>
-    </main>
+    </>
   );
+}
+
+async function Regions({ date }: { date: string }) {
+  let rows: RegionRow[] = [];
+  try {
+    rows = await getRegionRows(date);
+  } catch {
+    return <p>NOAA data is temporarily unavailable.</p>;
+  }
+  if (rows.length === 0) return <p>No NOAA region data for {date}.</p>;
+  return <RegionsTable rows={rows} />;
 }
