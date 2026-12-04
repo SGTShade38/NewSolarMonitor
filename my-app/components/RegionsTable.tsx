@@ -12,7 +12,7 @@ function flares(r: ActiveRegion): string {
     r.x_xray_events ? `X${r.x_xray_events}` : "",
   ].filter(Boolean);
   if (r.c_xray_events == null && r.m_xray_events == null && r.x_xray_events == null) return DASH;
-  return parts.length ? parts.join(" ") : "none";
+  return parts.length ? parts.join(" ") : "–";
 }
 
 // "today / yesterday", with yesterday in a lighter colour.

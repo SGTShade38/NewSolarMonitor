@@ -3,6 +3,10 @@
 //
 //   thumbnail : pngs/thmb/<key>_thumb.png
 //   parent    : pngs/<dir>/<key>_fd_YYYYMMDD_HHMMSS.png   (we want the newest)
+import "server-only";
+import { shiftDate } from "./dates"; 
+// used to get the latest images from a satellite in the last 2 days correctly (previously would try to grab images from yesterday in today's folders)
+
 
 const BASE = "https://www.solarmonitor.org/data";
 const UA = "Mozilla/5.0 (SolarMonitorRemake university project)";
@@ -78,30 +82,47 @@ async function listFolder(date: string, dir: string): Promise<string[]> {
 
 /** Resolve thumbnails + parent timestamps for a set of panels on one date. */
 export async function getPanels(date: string, labels: string[]): Promise<PanelResult[]> {
-  "use cache"
-  const defs = labels.map((l) => PANELS[l]).filter(Boolean);
-  const dirs = [...new Set(defs.map((d) => d.dir))];
+  const prev = shiftDate(date, -1);
 
+  // Which thumbnails exist on each day? (2 requests)
+  const [thumbsToday, thumbsPrev] = await Promise.all([
+    listFolder(date, "thmb"),
+    listFolder(prev, "thmb"),
+  ]);
+
+  // Pick a day for each panel: the chosen date if it has the thumb, else the day before.
+  const picks = labels.map((label) => {
+    const def = PANELS[label];
+    if (!def) return { label, def: null, day: null };
+    const thumb = `${def.key}_thumb.png`;
+    const day = thumbsToday.includes(thumb) ? date : thumbsPrev.includes(thumb) ? prev : null;
+    return { label, def, day };
+  });
+
+  // Fetch each needed parent-folder listing once, in parallel.
   const listings = new Map<string, string[]>();
+  const needed = [...new Set(picks.filter((p) => p.day && p.def).map((p) => `${p.day}|${p.def!.dir}`))];
   await Promise.all(
-    dirs.map(async (dir) => listings.set(dir, await listFolder(date, dir)))
+    needed.map(async (k) => {
+      const [day, dir] = k.split("|");
+      listings.set(k, await listFolder(day, dir));
+    })
   );
 
-  return labels.map((label) => {
-    const def = PANELS[label];
-    if (!def) return { label, thumbUrl: "", parentUrl: null, timestamp: null };
+  return picks.map(({ label, def, day }) => {
+    if (!def || !day) return { label: def?.label ?? label, thumbUrl: "", parentUrl: null, timestamp: null };
 
     const prefix = def.parentPrefix ?? `${def.key}_fd_`;
     const re = new RegExp(`^${prefix}\\d{8}_\\d{6}\\.png$`);
-    const latest = (listings.get(def.dir) ?? []).filter((f) => re.test(f)).sort().at(-1) ?? null;
+    const latest = (listings.get(`${day}|${def.dir}`) ?? []).filter((f) => re.test(f)).sort().at(-1) ?? null;
 
     return {
       label: def.label,
-      thumbUrl: `${pngsUrl(date)}/thmb/${def.key}_thumb.png`,
-      parentUrl: latest ? `${pngsUrl(date)}/${def.dir}/${latest}` : null,
+      thumbUrl: `${pngsUrl(day)}/thmb/${def.key}_thumb.png`,
+      parentUrl: latest ? `${pngsUrl(day)}/${def.dir}/${latest}` : null,
       timestamp: latest ? timestampLabel(latest) : null,
     };
   });
 }
-import "server-only";
+
 

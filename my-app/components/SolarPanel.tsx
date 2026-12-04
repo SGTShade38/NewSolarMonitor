@@ -16,7 +16,7 @@ export default function SolarPanel({
           <a href={result.parentUrl ?? result.thumbUrl} target="_blank" rel="noopener noreferrer">
             {/* Plain <img>: loads straight from SolarMonitor, no next/image config needed. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="solar-image" src={result.thumbUrl} alt={title} loading="lazy" />
+            <img className="solar-image" src={result.thumbUrl} alt={title} />
           </a>
         ) : (
           <span className="no-data">No Data Available</span>

@@ -6,6 +6,10 @@ import RegionsTable from "@/components/RegionsTable";
 import { TABS, TAB_NAMES } from "@/lib/tabs";
 import { getPanels } from "@/lib/solarmonitor";
 import { getRegionRows, type RegionRow } from "@/lib/noaa";
+import DateNav from "@/components/DateNav";
+import { todayUTC } from "@/lib/dates";
+import { connection } from "next/server";
+
 
 type SearchParams = Promise<{ date?: string; tab?: string }>;
 
@@ -25,7 +29,9 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
 
 async function Monitor({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
-  const date = isValidDate(sp.date) ? sp.date : new Date().toISOString().slice(0, 10); // UTC
+  await connection();
+  const today = todayUTC();
+  const date = isValidDate(sp.date) ? sp.date : today;
   const tab = sp.tab && TABS[sp.tab] ? sp.tab : "Main";
   const items = TABS[tab];
 
@@ -57,8 +63,9 @@ async function Monitor({ searchParams }: { searchParams: SearchParams }) {
           <DatePicker date={date} />
           <h2>{heading}</h2>
           <button type="button">NOAA Search 🔎</button> {/* TODO: not wired up yet */}
+          
         </div>
-
+        <div id="timeNav"><DateNav date={date} tab={tab} today={today} /></div>
         <TabNav tabs={TAB_NAMES} selected={tab} date={date} />
 
         <div hidden aria-hidden="true">
