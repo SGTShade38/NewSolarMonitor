@@ -70,7 +70,6 @@ async function Monitor({ searchParams }: { searchParams: SearchParams }) {
 
         <div hidden aria-hidden="true">
           {results.map((result) => (
-            // eslint-disable-next-line @next/next/no-img-element
             <img key={result.label} src={result.thumbUrl} alt="" loading="eager" />
           ))}
         </div>

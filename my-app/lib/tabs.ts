@@ -6,18 +6,17 @@ export type TabItem = { label: string; panel?: string };
 export const TABS: Record<string, TabItem[]> = {
   Main: [
     { label: "HMI Magnetogram", panel: "HMI Magnetogram" },
-    // GUESS: which AIA wavelength the original shows here. Change `panel` to taste.
     { label: "HMI Continuum", panel: "HMI Continuum" },
-    { label: "No Time Data Available"},
-    { label: "SWAP", panel: "SWAP" },
+    { label: "No Data Available"},
+    { label: "SWAP 174 Å", panel: "SWAP" },
     { label: "AIA 193 Å", panel: "AIA 193 Å" },
     { label: "XRT", panel: "XRT" },
   ],
   "Far-side": [
     { label: "HMI Magnetogram", panel: "HMI Magnetogram" },
-    { label: "No Time Data Available" },
+    { label: "No Data Available" },
     { label: "GONG Farside", panel: "GONG Farside" },
-    { label: "No Time Data Available" },
+    { label: "No Data Available" },
     { label: "AIA 193 Å", panel: "AIA 193 Å" },
     { label: "STEREO A", panel: "STEREO A" },
   ],
@@ -29,7 +28,6 @@ export const TABS: Record<string, TabItem[]> = {
     { label: "AIA 193 Å", panel: "AIA 193 Å" },
     { label: "AIA 211 Å", panel: "AIA 211 Å" },
   ],
-  // The last two repeat 304/1600 as in your template; replace if that was filler.
   "SDO long-wave": [
     { label: "HMI Magnetogram", panel: "HMI Magnetogram" },
     { label: "AIA 304 Å", panel: "AIA 304 Å" },

@@ -60,7 +60,7 @@ export default function RegionsTable({ rows }: { rows: RegionRow[] }) {
         </tbody>
       </table>
       <p className="table-note">
-        Where two values are shown: selected day / <span className="prev">previous day</span>.
+        Today / <span className="prev">Yesterday</span>.
       </p>
     </>
   );

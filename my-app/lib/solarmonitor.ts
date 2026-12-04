@@ -36,16 +36,11 @@ export const PANELS: Record<string, PanelDef> = {
   "AIA 1700 Å": aia("01700"),
   "AIA 4500 Å": aia("04500"),
   "XRT": { label: "XRT", key: "hxrt_flter", dir: "hxrt" },
-  // Thumb name confirmed (gong_farsd_thumb.png). Parent prefix is a GUESS: check gong/.
   "GONG Farside": { label: "GONG Farside", key: "gong_farsd", dir: "gong" },
-  // Thumb name confirmed (chmi_06173_thumb.png). Parent prefix is a GUESS: check chmi/.
   "HMI Continuum": { label: "HMI Continuum", key: "chmi_06173", dir: "chmi" },
-  // Thumb and parent both confirmed.
   "HMI Magnetogram": { label: "HMI Magnetogram", key: "shmi_maglc", dir: "shmi" },
-  // Thumb names confirmed. Parent prefixes (stra_00195_fd_, swap_00174_fd_) are GUESSES.
   "STEREO A": { label: "STEREO A", key: "stra_00195", dir: "stra" },
   "SWAP": { label: "SWAP", key: "swap_00174", dir: "swap" },
-  // TODO: NOAA and "SDO Short-wave" have no thumbnail in thmb/, so they come from elsewhere.
 };
 
 export type PanelResult = {

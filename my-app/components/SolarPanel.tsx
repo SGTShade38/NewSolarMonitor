@@ -14,8 +14,6 @@ export default function SolarPanel({
       <div className="solar-placeholder">
         {result?.thumbUrl ? (
           <a href={result.parentUrl ?? result.thumbUrl} target="_blank" rel="noopener noreferrer">
-            {/* Plain <img>: loads straight from SolarMonitor, no next/image config needed. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="solar-image" src={result.thumbUrl} alt={title} />
           </a>
         ) : (
