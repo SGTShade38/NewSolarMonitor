@@ -29,9 +29,15 @@ async function Monitor({ searchParams }: { searchParams: SearchParams }) {
   const tab = sp.tab && TABS[sp.tab] ? sp.tab : "Main";
   const items = TABS[tab];
 
-  const keys = items.map((i) => i.panel).filter((k): k is string => !!k);
-  const results = await getPanels(date, keys);
-  const byKey = new Map(keys.map((k, i) => [k, results[i]]));
+  const panelKeys = [
+    ...new Set(
+      Object.values(TABS)
+        .flatMap((tabItems) => tabItems.map((item) => item.panel))
+        .filter((key): key is string => !!key)
+    ),
+  ];
+  const results = await getPanels(date, panelKeys);
+  const byKey = new Map(panelKeys.map((key, i) => [key, results[i]]));
 
   const heading = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -54,6 +60,13 @@ async function Monitor({ searchParams }: { searchParams: SearchParams }) {
         </div>
 
         <TabNav tabs={TAB_NAMES} selected={tab} date={date} />
+
+        <div hidden aria-hidden="true">
+          {results.map((result) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={result.label} src={result.thumbUrl} alt="" loading="eager" />
+          ))}
+        </div>
 
         <div className="solar-grid">
           {items.map((item, i) => (

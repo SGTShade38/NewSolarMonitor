@@ -78,6 +78,7 @@ async function listFolder(date: string, dir: string): Promise<string[]> {
 
 /** Resolve thumbnails + parent timestamps for a set of panels on one date. */
 export async function getPanels(date: string, labels: string[]): Promise<PanelResult[]> {
+  "use cache"
   const defs = labels.map((l) => PANELS[l]).filter(Boolean);
   const dirs = [...new Set(defs.map((d) => d.dir))];
 
